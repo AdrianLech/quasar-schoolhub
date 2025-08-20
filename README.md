@@ -2,6 +2,11 @@
 
 Recruitment project for SchoolHub made with quasar
 
+### Netlify
+
+[Link to Netlify](https://schoolhubadrian.netlify.app/).
+
+
 ## Install the dependencies
 
 ```bash
