@@ -34,3 +34,12 @@ const props = defineProps({
   },
 })
 </script>
+
+<style lang="scss" scoped>
+.q-item {
+  opacity: 0.65;
+  &.q-router-link--exact-active {
+    opacity: 1;
+  }
+}
+</style>
