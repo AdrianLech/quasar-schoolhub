@@ -1,7 +1,7 @@
 {
   "name": "schoolhub",
   "version": "0.0.1",
-  "description": " Recruitment project for SchoolHub made with quasar",
+  "description": "Recruitment project for SchoolHub made with quasar",
   "productName": "Schoolhub recruitment app",
   "author": "adrian <adrianlech6@gmail.com>",
   "type": "module",
