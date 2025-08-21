@@ -108,15 +108,20 @@ const newStudent = ref({
   classId: null
 });
 const addStudent = () => {
-  if (newStudent.value.name && newStudent.value.class) {
-    const newId = store.students.length ? Math.max(...store.students.map(s => s.id)) + 1 : 1;
-    const newStudentClassId = store.getClassIdByName(newStudent.value.class);
-    newStudent.value.classId = newStudentClassId;
-    store.addStudent({ id: newId, ...newStudent.value });
-    console.log(`Added student: ${newStudent.value.name} to class ${newStudent.value.class}`);
-    newStudent.value = { name: '', class: '', classId: null }; // Reset the form
-    addStudentPrompt.value = false;
+  if (!newStudent.value.name || !newStudent.value.class) {
+    return;
   }
+  const existingIds = store.students.map(s => s.id);
+  const newId = existingIds.length ? Math.max(...existingIds) + 1 : 1;
+  const classId = store.getClassIdByName(newStudent.value.class);
+  store.addStudent({ 
+    id: newId, 
+    classId,
+    ...newStudent.value,
+  });
+  console.log(`Added student: ${newStudent.value.name} to class ${newStudent.value.class}`);
+  newStudent.value = { name: '', class: '', classId: null }; // Reset the form
+  addStudentPrompt.value = false;
 }
 
 // Functionality to edit a student
@@ -127,13 +132,17 @@ const editStudent = (student) => {
   editStudentPrompt.value = true;
 }
 const saveEditedStudent = () => {
+  if (!editStudentData.value.name || !editStudentData.value.class) {
+    console.error('Name and class are required to save the student, aborting.');
+    return;
+  }
   const newClass = editStudentData.value.class.toUpperCase();
   const newClassId = store.getClassIdByName(newClass);
   if (newClassId === null) {
     console.error('Class not found');
     return;
   }
-  store.updateStudent( {
+  store.updateStudent({
     id: editStudentData.value.id,
     name: editStudentData.value.name,
     class: newClass,

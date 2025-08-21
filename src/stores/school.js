@@ -57,6 +57,18 @@ export const useSchoolStore = defineStore('school', {
       { id: 6, name: 'Diana Green', class: '1B', classId: 2 },
       { id: 7, name: 'Ethan Black', class: '2C', classId: 6 },
       { id: 8, name: 'Fiona Blue', class: '3C', classId: 9 },
+      { id: 9, name: 'George Yellow', class: '2A', classId: 4 },
+      { id: 10, name: 'Hannah Purple', class: '3B', classId: 8 },
+      { id: 11, name: 'Ian Orange', class: '1A', classId: 1 },
+      { id: 12, name: 'Jack Red', class: '2B', classId: 5 },
+      { id: 13, name: 'Kathy Pink', class: '3A', classId: 7 },
+      { id: 14, name: 'Liam Gray', class: '1C', classId: 3 },
+      { id: 15, name: 'Mia Cyan', class: '2B', classId: 5 },
+      { id: 16, name: 'Noah Magenta', class: '3C', classId: 9 },
+      { id: 17, name: 'Olivia Brown', class: '1B', classId: 2 },
+      { id: 18, name: 'Paul Indigo', class: '2A', classId: 4 },
+      { id: 19, name: 'Quinn Violet', class: '3A', classId: 7 },
+      { id: 20, name: 'Rita Silver', class: '1C', classId: 3 }
       ]
     }),
 
@@ -64,12 +76,13 @@ export const useSchoolStore = defineStore('school', {
     getClassById: (state) => (id) => state.classes.find(classItem => classItem.id === id),
     getClassIdByName: (state) => (name) => {
       const classItem = state.classes.find(classItem => classItem.name === name)
-      return classItem ? classItem.id : null
+      return classItem?.id ?? null;
     },
     getClassNames: (state) => state.classes.map(classItem => classItem.name),
     getStudentById: (state) => (id) => state.students.find(student => student.id === id),
     getStudentCount: (state) => state.students.length,
     getClassCount: (state) => state.classes.length,
+    getStudentsByClassId: (state) => (classId) => state.students.filter(student => student.classId === classId),
   },
 
   actions: {
@@ -90,13 +103,6 @@ export const useSchoolStore = defineStore('school', {
         student.classId = updatedStudent.classId
       }
     },
-    moveStudentToClass(studentId, newClassId) {
-      const student = this.getStudentById(studentId)
-      if (student) {
-        student.classId = newClassId
-        student.class = this.getClassById(newClassId).name
-      }
-    }
   },
 })
 
