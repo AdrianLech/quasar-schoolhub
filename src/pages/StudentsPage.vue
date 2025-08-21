@@ -11,7 +11,13 @@
 
         <q-card-section>
           <q-input v-model="newStudent.name" label="Name" />
-          <q-input v-model="newStudent.class" label="Class" />
+          <q-select
+            v-model="newStudent.class"
+            :options="store.getClassNames"
+            label="Class"
+            emit-value
+            map-options
+          />
         </q-card-section>
 
         <q-card-actions>
@@ -30,7 +36,13 @@
 
         <q-card-section>
           <q-input v-model="editStudentData.name" label="Name" />
-          <q-input v-model="editStudentData.class" label="Class" />
+          <q-select
+            v-model="editStudentData.class"
+            :options="store.getClassNames"
+            label="Class"
+            emit-value
+            map-options
+          />
         </q-card-section>
 
         <q-card-actions>
@@ -43,7 +55,7 @@
     <q-list>
       <q-item-label header>Students</q-item-label>
 
-      <div v-for="student in students" :key="student.id">
+      <div v-for="student in store.students" :key="student.id">
         <q-item>
           <q-item-section avatar top>
             <q-icon name="school" color="black" size="34px" />
@@ -55,7 +67,7 @@
           
           <q-item-section top>
             <q-item-label class="q-mt-sm text-weight-medium">
-              {{student.class.toUpperCase()}}
+              {{student.class}}
             </q-item-label>
           </q-item-section>
           
@@ -78,38 +90,31 @@
 
 <script setup>
 import {ref} from 'vue'
+import { useSchoolStore } from 'stores/school'
 
-const students = ref([
-  { id: 1, name: 'John Doe', class: '1A' },
-  { id: 2, name: 'Jane Smith', class: '3B' },
-  { id: 3, name: 'Alice Johnson', class: '2C' },
-  { id: 4, name: 'Bob Brown', class: '1D' },
-  { id: 5, name: 'Charlie White', class: '1A' },
-  { id: 6, name: 'Diana Green', class: '1B' },
-  { id: 7, name: 'Ethan Black', class: '2C' },
-  { id: 8, name: 'Fiona Blue', class: '3D' },
-])
+const store = useSchoolStore()
 
 // Function to delete a student
 const deleteStudent = (student) => {
-  const index = students.value.findIndex(s => s.id === student.id);
-  if (index > -1) {
-    students.value.splice(index, 1);
-  }
+  store.deleteStudent(student.id);
+  console.log(`Deleted student: ${student.name} from class ${student.class}`);
 }
 
 // Functionality to add a new student
 const addStudentPrompt = ref(false);
 const newStudent = ref({
   name: '',
-  class: ''
+  class: '',
+  classId: null
 });
 const addStudent = () => {
   if (newStudent.value.name && newStudent.value.class) {
-    const newId = students.value.length ? Math.max(...students.value.map(s => s.id)) + 1 : 1;
-    students.value.push({ id: newId, ...newStudent.value });
-    newStudent.value.name = '';
-    newStudent.value.class = '';
+    const newId = store.students.length ? Math.max(...store.students.map(s => s.id)) + 1 : 1;
+    const newStudentClassId = store.getClassIdByName(newStudent.value.class);
+    newStudent.value.classId = newStudentClassId;
+    store.addStudent({ id: newId, ...newStudent.value });
+    console.log(`Added student: ${newStudent.value.name} to class ${newStudent.value.class}`);
+    newStudent.value = { name: '', class: '', classId: null }; // Reset the form
     addStudentPrompt.value = false;
   }
 }
@@ -122,10 +127,20 @@ const editStudent = (student) => {
   editStudentPrompt.value = true;
 }
 const saveEditedStudent = () => {
-  const index = students.value.findIndex(s => s.id === editStudentData.value.id);
-  if (index > -1) {
-    students.value[index] = { ...editStudentData.value };
-    editStudentPrompt.value = false;
+  const newClass = editStudentData.value.class.toUpperCase();
+  const newClassId = store.getClassIdByName(newClass);
+  if (newClassId === null) {
+    console.error('Class not found');
+    return;
   }
+  store.updateStudent( {
+    id: editStudentData.value.id,
+    name: editStudentData.value.name,
+    class: newClass,
+    classId: newClassId
+  });
+  console.log(`Updated student: ${editStudentData.value.name} to class ${newClass}`);
+  editStudentPrompt.value = false;
+  editStudentData.value = {}; // Reset the form
 }
 </script>
