@@ -43,11 +43,11 @@
           <q-list>
             <div v-for="(student, i) in store.getStudentsByClassId(classItem.id)" :key="student.id">
               <q-item>
-                <q-item-section avatar >
-                  <q-icon name="school" color="black" size="16px" />
+                <q-item-section avatar class="gt-sm">
+                  <q-icon name="school" color="black" size="24px" />
                 </q-item-section>
                 
-                <q-item-section top class="col-2 gt-sm">
+                <q-item-section top class="col-xs-5 col-sm-3">
                   <q-item-label class="q-mt-sm">{{student.name}}</q-item-label>
                 </q-item-section>
                 
@@ -59,7 +59,7 @@
                 
                 <q-item-section top side>
                   <div class="text-grey-8 q-gutter-xs">
-                    <q-btn class="gt-xs" size="12px" flat dense round icon="delete" @click="deleteStudent(student)">
+                    <q-btn size="12px" flat dense round icon="delete" @click="deleteStudent(student)">
                       <q-tooltip class="bg-primary">Delete</q-tooltip>
                     </q-btn>  
                     <q-btn size="12px" flat dense round icon="more_vert" @click="editStudent(student)">
